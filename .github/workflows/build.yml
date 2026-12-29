@@ -1,0 +1,58 @@
+name: iOS test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "构建版本"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - languo
+          - hongguo
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.1"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.4"
+          channel: stable
+          cache: true
+
+      - name: Show toolchains
+        run: |
+          go version
+          flutter --version
+          xcodebuild -version
+          pod --version
+          python3 --version
+
+      - name: Build unsigned iOS IPA
+        env:
+          EDITION: ${{ inputs.edition || 'all' }}
+        run: python3 scripts/build_ios.py --edition "$EDITION"
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-${{ inputs.edition || 'all' }}
+          path: |
+            dist/ios/*.ipa
+            dist/ios/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

@@ -154,6 +154,7 @@ python3 scripts/build_android.py --abi arm64-v8a --edition hongguo
 - 产物名 `<slug>-<version>+<build>-<abi>.apk`，如 `zhenguojian-0.9.9+93-arm64-v8a.apk`；更新按文件名里的「主.次.修+构建号」判断，不依赖 Release tag；一轮更新只建一个 Release，放本轮实际要发的包即可。
 - **图标**：三版各自独立，`android/app/src/main/res/mipmap-*/ic_launcher_{zhenguo,languo,hongguo}.png`，由 `build.gradle.kts` 按 `EDITION` 选择；替换图标只需更新这三组 PNG。
 - **签名**：正式发布密钥不入库，仅保存在发布者本地；仓库只提交源码，不含构建产物、签名文件与任何密钥。
+- **iOS 自测构建**：可在 GitHub Actions 手动触发 `iOS test build`，产物是未签名 IPA，仍需自行签名后侧载安装；该流程不表示 iOS 已验收。
 
 源码结构：
 
